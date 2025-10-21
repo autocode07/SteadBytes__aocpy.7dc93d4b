@@ -59,19 +59,20 @@ def begin(year, day, session_cookie):
     envvar="AOC_SESSION_COOKIE",
 )
 def submit(answer, level, year, day, session_cookie):
+    """TODO: Implement this function"""
     p = Puzzle(year, day, session_cookie)
-    text, redirect_url = web.submit_answer(
-        web.session(session_cookie), p.url, answer, level
-    )
+    session = web.session(session_cookie)
+    
     try:
-        check_submission_response_text(text)
-    except RepeatSubmissionError:
-        click.echo(f"{p} level {level} is already complete")
-    except IncorrectSubmissionError:
-        click.echo(f"Incorrect answer {answer} for {year} day {day} level {level}")
-    except RateLimitError as err:
-        # TODO: Clean up this error message - remove '[Return to Day 13]' line
-        click.echo(err)
+        response = session.submit_answer(p, level, answer)
+        result = check_submission_response_text(response.text)
+        click.echo(result)
+    except IncorrectSubmissionError as e:
+        click.echo(f"Incorrect answer: {e}")
+    except RepeatSubmissionError as e:
+        click.echo(f"Already submitted: {e}")
+    except RateLimitError as e:
+        click.echo(f"Rate limited: {e}")
 
 
 @cli.command()
